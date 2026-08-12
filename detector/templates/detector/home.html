@@ -1,0 +1,66 @@
+{% extends "detector/base.html" %}
+
+{% block title %}Analyze Email | Phishing Detector{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Email security analysis</p>
+    <h1>Phishing Email Detection and Risk Scoring Tool</h1>
+    <p class="hero-copy">
+        Paste an email below to check it for common phishing tactics. The analysis is
+        deterministic and rule-based; it does not use artificial intelligence or
+        machine learning.
+    </p>
+</section>
+
+<section class="card input-card">
+    <div class="card-heading">
+        <div>
+            <p class="section-kicker">New scan</p>
+            <h2>Analyze an email</h2>
+        </div>
+        <a class="button button-secondary" href="{% url 'detector:history' %}">
+            View Scan History
+        </a>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.email_text.id_for_label }}">{{ form.email_text.label }}</label>
+            <p id="email-help" class="field-help">
+                Include the subject, message body, and complete URLs for the best result.
+            </p>
+            {{ form.email_text }}
+            {% if form.email_text.errors %}
+                <div class="form-errors" role="alert">
+                    {% for error in form.email_text.errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        <button class="button button-primary button-large" type="submit">
+            Analyze Email
+        </button>
+    </form>
+</section>
+
+<section class="info-grid" aria-label="How the tool works">
+    <article class="card compact-card">
+        <span class="step-number">1</span>
+        <h3>Paste the email</h3>
+        <p>Add as much of the original message as possible, including visible links.</p>
+    </article>
+    <article class="card compact-card">
+        <span class="step-number">2</span>
+        <h3>Run rule checks</h3>
+        <p>The tool checks urgency, credentials, payments, links, threats, and rewards.</p>
+    </article>
+    <article class="card compact-card">
+        <span class="step-number">3</span>
+        <h3>Review the risk</h3>
+        <p>Use the score, evidence, and recommended actions to decide what to do next.</p>
+    </article>
+</section>
+{% endblock %}

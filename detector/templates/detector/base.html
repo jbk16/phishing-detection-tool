@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rule-based phishing email risk analysis tool">
+    <title>{% block title %}Phishing Email Detector{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'detector/css/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Main navigation">
+            <a class="brand" href="{% url 'detector:home' %}">
+                <span class="brand-mark" aria-hidden="true">P</span>
+                <span>Phishing Detector</span>
+            </a>
+            <div class="nav-links">
+                <a href="{% url 'detector:home' %}">Analyze</a>
+                <a href="{% url 'detector:history' %}">Scan History</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>Rule-based analysis only. Always verify suspicious messages independently.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{% extends "detector/base.html" %}
+
+{% block title %}Scan Results | Phishing Detector{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Analysis complete</p>
+        <h1>Email risk assessment</h1>
+        <p>Scanned {{ scan.scanned_at|date:"F j, Y \a\t g:i A" }}</p>
+    </div>
+    <a class="button button-secondary" href="{% url 'detector:home' %}">
+        Analyze Another Email
+    </a>
+</section>
+
+<section class="result-summary">
+    <article class="card score-card {{ scan.risk_css_class }}">
+        <p class="section-kicker">Risk score</p>
+        <div class="score-value">{{ scan.risk_score }}<span>/100</span></div>
+        <div
+            class="score-meter"
+            role="meter"
+            aria-label="Phishing risk score"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="{{ scan.risk_score }}"
+        >
+            <span style="width: {{ scan.risk_score }}%"></span>
+        </div>
+    </article>
+
+    <article class="card level-card {{ scan.risk_css_class }}">
+        <p class="section-kicker">Risk level</p>
+        <div class="risk-badge {{ scan.risk_css_class }}">{{ scan.risk_level }}</div>
+        <p>
+            {% if scan.risk_score < 30 %}
+                Few common phishing indicators were found. Stay cautious and verify unusual requests.
+            {% elif scan.risk_score < 60 %}
+                Several warning signs were found. Verify the message before taking any action.
+            {% else %}
+                Strong phishing indicators were found. Do not interact with the message.
+            {% endif %}
+        </p>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="card">
+        <p class="section-kicker">Evidence</p>
+        <h2>Detected red flags</h2>
+        {% if scan.detected_red_flags %}
+            <ul class="flag-list">
+                {% for flag in scan.detected_red_flags %}
+                    <li>
+                        <div class="flag-header">
+                            <strong>{{ flag.name }}</strong>
+                            <span>+{{ flag.points }} points</span>
+                        </div>
+                        <p>{{ flag.evidence }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <h3>No configured red flags detected</h3>
+                <p>
+                    This does not guarantee the email is safe. Confirm unexpected requests
+                    through a trusted channel.
+                </p>
+            </div>
+        {% endif %}
+    </article>
+
+    <article class="card actions-card">
+        <p class="section-kicker">Next steps</p>
+        <h2>Recommended actions</h2>
+        <ol class="action-list">
+            {% for action in recommended_actions %}
+                <li>
+                    <span>{{ forloop.counter }}</span>
+                    <p>{{ action }}</p>
+                </li>
+            {% endfor %}
+        </ol>
+    </article>
+</section>
+
+<section class="card email-preview-card">
+    <div class="card-heading">
+        <div>
+            <p class="section-kicker">Submitted content</p>
+            <h2>Email reviewed</h2>
+        </div>
+        <a href="{% url 'detector:history' %}">View all scans</a>
+    </div>
+    <pre>{{ scan.full_email_text }}</pre>
+</section>
+{% endblock %}

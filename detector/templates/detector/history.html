@@ -1,0 +1,78 @@
+{% extends "detector/base.html" %}
+
+{% block title %}Scan History | Phishing Detector{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Saved locally</p>
+        <h1>Scan history</h1>
+        <p>Review previous email analyses stored in the SQLite database.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'detector:home' %}">
+        New Email Scan
+    </a>
+</section>
+
+<section class="card history-card">
+    {% if scans %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Date scanned</th>
+                        <th scope="col">Email preview</th>
+                        <th scope="col">Score</th>
+                        <th scope="col">Risk level</th>
+                        <th scope="col">Red flags</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for scan in scans %}
+                        <tr>
+                            <td>
+                                <time datetime="{{ scan.scanned_at|date:'c' }}">
+                                    {{ scan.scanned_at|date:"M j, Y" }}<br>
+                                    <span>{{ scan.scanned_at|date:"g:i A" }}</span>
+                                </time>
+                            </td>
+                            <td class="preview-cell">{{ scan.email_preview }}</td>
+                            <td><strong>{{ scan.risk_score }}/100</strong></td>
+                            <td>
+                                <span class="risk-badge small {{ scan.risk_css_class }}">
+                                    {{ scan.risk_level }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if scan.detected_red_flags %}
+                                    <ul class="history-flags">
+                                        {% for flag in scan.detected_red_flags %}
+                                            <li>{{ flag.name }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <span class="muted">None detected</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a class="table-link" href="{% url 'detector:results' scan.pk %}">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state history-empty">
+            <h2>No scans yet</h2>
+            <p>Your analyzed emails will appear here.</p>
+            <a class="button button-primary" href="{% url 'detector:home' %}">
+                Analyze Your First Email
+            </a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
